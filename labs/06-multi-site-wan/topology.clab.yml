@@ -1,0 +1,91 @@
+name: lab06
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.31.250.0/24
+
+topology:
+  nodes:
+    site-a-lan:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/site-a-lan/daemons:/etc/frr/daemons
+        - configs/site-a-lan/frr.conf:/etc/frr/frr.conf
+        - configs/site-a-lan/vtysh.conf:/etc/frr/vtysh.conf
+
+    site-a-ce:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/site-a-ce/daemons:/etc/frr/daemons
+        - configs/site-a-ce/frr.conf:/etc/frr/frr.conf
+        - configs/site-a-ce/vtysh.conf:/etc/frr/vtysh.conf
+
+    wan-r1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/wan-r1/daemons:/etc/frr/daemons
+        - configs/wan-r1/frr.conf:/etc/frr/frr.conf
+        - configs/wan-r1/vtysh.conf:/etc/frr/vtysh.conf
+
+    site-b-ce:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/site-b-ce/daemons:/etc/frr/daemons
+        - configs/site-b-ce/frr.conf:/etc/frr/frr.conf
+        - configs/site-b-ce/vtysh.conf:/etc/frr/vtysh.conf
+
+    site-b-lan:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/site-b-lan/daemons:/etc/frr/daemons
+        - configs/site-b-lan/frr.conf:/etc/frr/frr.conf
+        - configs/site-b-lan/vtysh.conf:/etc/frr/vtysh.conf
+
+    h-a:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h-a/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    h-b:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h-b/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+  links:
+    - endpoints: ["h-a:eth1", "site-a-lan:eth1"]
+    - endpoints: ["site-a-lan:eth2", "site-a-ce:eth1"]
+    - endpoints: ["site-a-ce:eth2", "wan-r1:eth1"]
+    - endpoints: ["wan-r1:eth2", "site-b-ce:eth2"]
+    - endpoints: ["site-b-ce:eth1", "site-b-lan:eth2"]
+    - endpoints: ["site-b-lan:eth1", "h-b:eth1"]
