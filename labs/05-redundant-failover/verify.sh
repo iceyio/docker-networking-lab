@@ -16,8 +16,12 @@ wait_for 30 "edge1 has 2 Full OSPF neighbors" \
   bash -c "[[ \$(docker exec clab-lab05-edge1 vtysh -c 'show ip ospf neighbor' | grep -c 'Full/') -eq 2 ]]"
 wait_for 30 "core1 has 3 Full OSPF neighbors" \
   bash -c "[[ \$(docker exec clab-lab05-core1 vtysh -c 'show ip ospf neighbor' | grep -c 'Full/') -eq 3 ]]"
+wait_for 30 "edge2 has 2 Full OSPF neighbors" \
+  bash -c "[[ \$(docker exec clab-lab05-edge2 vtysh -c 'show ip ospf neighbor' | grep -c 'Full/') -eq 2 ]]"
 wait_for 30 "edge1 BFD peers are Up" \
   bash -c "[[ \$(docker exec clab-lab05-edge1 vtysh -c 'show bfd peers json' | jq '[.[] | select(.status == \"up\")] | length') -eq 2 ]]"
+wait_for 30 "edge1 installs primary route to 10.5.40.0/24 via core1 (10.5.12.2)" \
+  bash -c "docker exec clab-lab05-edge1 vtysh -c 'show ip route ospf' | grep -qE 'O>\* 10\.5\.40\.0/24 .* via 10\.5\.12\.2'"
 
 assert_ping clab-lab05-h1 10.5.40.10 "steady-state h1 -> h2 ping"
 assert_traceroute_hop clab-lab05-h1 10.5.40.10 10.5.12.2 "steady-state path uses primary core1 (10.5.12.2)"
