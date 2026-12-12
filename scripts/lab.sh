@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 LABS_DIR="$REPO_ROOT/labs"
 NET_HOST_IMAGE="docker-networking-lab/net-host:latest"
+NET_HOST_GHCR_IMAGE="${NET_HOST_GHCR_IMAGE:-ghcr.io/isaiah76/docker-networking-lab/net-host:latest}"
 CLAB_IMAGE="${CLAB_IMAGE:-ghcr.io/srl-labs/clab:latest}"
 
 if [[ -z "${SUDO+x}" ]]; then
@@ -82,8 +83,13 @@ cmd_build_image() {
 
 ensure_net_host_image() {
   if ! docker image inspect "$NET_HOST_IMAGE" >/dev/null 2>&1; then
-    echo "Building $NET_HOST_IMAGE..."
-    cmd_build_image
+    echo "Pulling $NET_HOST_GHCR_IMAGE..."
+    if docker pull "$NET_HOST_GHCR_IMAGE" >/dev/null 2>&1; then
+      docker tag "$NET_HOST_GHCR_IMAGE" "$NET_HOST_IMAGE"
+    else
+      echo "Pull unavailable; building $NET_HOST_IMAGE locally..."
+      cmd_build_image
+    fi
   fi
 }
 
