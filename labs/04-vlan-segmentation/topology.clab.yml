@@ -1,0 +1,84 @@
+name: lab04
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.31.250.0/24
+
+topology:
+  nodes:
+    r1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/r1/daemons:/etc/frr/daemons
+        - configs/r1/frr.conf:/etc/frr/frr.conf
+        - configs/r1/vtysh.conf:/etc/frr/vtysh.conf
+      exec:
+        - ip link set eth1 up
+        - ip link add link eth1 name eth1.10 type vlan id 10
+        - ip link set eth1.10 up
+        - ip link add link eth1 name eth1.20 type vlan id 20
+        - ip link set eth1.20 up
+        - ip link add link eth1 name eth1.30 type vlan id 30
+        - ip link set eth1.30 up
+        - vtysh -b
+
+    sw1:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/sw1/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    sw2:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/sw2/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    h-eng1:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h-eng1/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    h-eng2:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h-eng2/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    h-fin1:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h-fin1/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    h-guest1:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h-guest1/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+  links:
+    - endpoints: ["r1:eth1", "sw1:eth1"]
+    - endpoints: ["sw1:eth2", "sw2:eth1"]
+    - endpoints: ["sw1:eth3", "h-eng1:eth1"]
+    - endpoints: ["sw1:eth4", "h-fin1:eth1"]
+    - endpoints: ["sw2:eth2", "h-eng2:eth1"]
+    - endpoints: ["sw2:eth3", "h-guest1:eth1"]
