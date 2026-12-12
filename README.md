@@ -5,6 +5,8 @@
 Hands-on, reproducible network infrastructure laboratories running real FRRouting daemons, Linux VLAN-aware bridges, and Containerlab topologies in Docker.
 
 [![CI](https://github.com/isaiah76/docker-networking-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/isaiah76/docker-networking-lab/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/isaiah76/docker-networking-lab)](https://github.com/isaiah76/docker-networking-lab/releases)
+[![GHCR net-host](https://img.shields.io/badge/ghcr.io-net--host-2496ed?logo=docker&logoColor=white)](https://github.com/isaiah76/docker-networking-lab/pkgs/container/docker-networking-lab%2Fnet-host)
 [![License: MIT / Apache-2.0](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](LICENSE-MIT)
 [![Containerlab](https://img.shields.io/badge/Containerlab-ready-0ea5e9)](https://containerlab.dev)
 [![FRRouting](https://img.shields.io/badge/FRRouting-10.3.1-0f766e)](https://frrouting.org)
