@@ -2,7 +2,9 @@
 
 # Docker Network Lab
 
-Reproducible container-based network laboratories built with Docker, Containerlab, FRRouting, and Linux networking.
+Hands-on, reproducible network infrastructure laboratories running real FRRouting daemons, Linux VLAN-aware bridges, and Containerlab topologies in Docker.
+
+[![CI](https://github.com/isaiah76/docker-networking-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/isaiah76/docker-networking-lab/actions/workflows/ci.yml)
 
 </div>
 
