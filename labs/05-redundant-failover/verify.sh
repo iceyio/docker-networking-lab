@@ -22,6 +22,10 @@ wait_for 30 "edge1 BFD peers are Up" \
   bash -c "[[ \$(docker exec clab-lab05-edge1 vtysh -c 'show bfd peers json' | jq '[.[] | select(.status == \"up\")] | length') -eq 2 ]]"
 wait_for 30 "edge1 installs primary route to 10.5.40.0/24 via core1 (10.5.12.2)" \
   bash -c "docker exec clab-lab05-edge1 vtysh -c 'show ip route ospf' | grep -qE 'O>\* 10\.5\.40\.0/24 .* via 10\.5\.12\.2'"
+wait_for 30 "core1 installs primary routes via edge1 (10.5.12.1) and edge2 (10.5.24.2)" \
+  bash -c "out=\$(docker exec clab-lab05-core1 vtysh -c 'show ip route ospf'); grep -qE 'O>\* 10\.5\.10\.0/24 .* via 10\.5\.12\.1' <<<\"\$out\" && grep -qE 'O>\* 10\.5\.40\.0/24 .* via 10\.5\.24\.2' <<<\"\$out\""
+wait_for 30 "edge2 installs primary route to 10.5.10.0/24 via core1 (10.5.24.1)" \
+  bash -c "docker exec clab-lab05-edge2 vtysh -c 'show ip route ospf' | grep -qE 'O>\* 10\.5\.10\.0/24 .* via 10\.5\.24\.1'"
 
 assert_ping clab-lab05-h1 10.5.40.10 "steady-state h1 -> h2 ping"
 assert_traceroute_hop clab-lab05-h1 10.5.40.10 10.5.12.2 "steady-state path uses primary core1 (10.5.12.2)"
@@ -51,6 +55,8 @@ wait_for 30 "edge1 BFD peers return to Up (2 peers)" \
   bash -c "[[ \$(docker exec clab-lab05-edge1 vtysh -c 'show bfd peers json' | jq '[.[] | select(.status == \"up\")] | length') -eq 2 ]]"
 wait_for 30 "edge1 fails back 10.5.40.0/24 to primary core1 (10.5.12.2)" \
   bash -c "docker exec clab-lab05-edge1 vtysh -c 'show ip route ospf' | grep -qE 'O>\* 10\.5\.40\.0/24 .* via 10\.5\.12\.2'"
+wait_for 30 "core1 restores return route to 10.5.10.0/24 via edge1 (10.5.12.1)" \
+  bash -c "docker exec clab-lab05-core1 vtysh -c 'show ip route ospf' | grep -qE 'O>\* 10\.5\.10\.0/24 .* via 10\.5\.12\.1'"
 
 assert_ping clab-lab05-h1 10.5.40.10 "failback h1 -> h2 ping"
 assert_traceroute_hop clab-lab05-h1 10.5.40.10 10.5.12.2 "failback path restored to primary core1 (10.5.12.2)"
