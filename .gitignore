@@ -1,0 +1,21 @@
+# Containerlab runtime artifacts
+clab-*/
+**/clab-*/
+*.clab.yml.bak
+.clab.yml.bak
+topology-data.json
+ansible-inventory.yml
+nornir-simple-inventory.yml
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Local AI / agent tooling
+.claude/
+.gemini/

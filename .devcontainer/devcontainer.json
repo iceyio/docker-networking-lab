@@ -1,0 +1,16 @@
+{
+  "name": "Docker Network Lab",
+  "image": "ghcr.io/srl-labs/containerlab/devcontainer-dind-slim:latest",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+  "postCreateCommand": "make build-image",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "srl-labs.vscode-containerlab"
+      ]
+    }
+  }
+}
