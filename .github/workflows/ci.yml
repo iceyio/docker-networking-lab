@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Bash syntax
+        run: bash -n scripts/*.sh labs/*/verify.sh labs/*/configs/*/*.sh
+
+      - name: Run ShellCheck
+        run: shellcheck -x -S warning scripts/*.sh labs/*/verify.sh labs/*/configs/*/*.sh
+
+      - name: Validate DevContainer JSON
+        run: jq empty .devcontainer/devcontainer.json
+
+      - name: Validate Containerlab YAML topologies
+        run: python3 -c 'import glob, yaml; [yaml.safe_load(open(p)) for p in sorted(glob.glob("labs/*/topology.clab.yml"))]'
+
+  verify-labs:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab:
+          - 01-static-routing
+          - 02-ospf-multi-router
+          - 03-bgp-multi-as
+          - 04-vlan-segmentation
+          - 05-redundant-failover
+          - 06-multi-site-wan
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Containerlab
+        run: bash -c "$(curl -sL https://get.containerlab.dev)"
+
+      - name: Build net-host image
+        run: make build-image
+
+      - name: Deploy lab
+        run: make deploy LAB=${{ matrix.lab }}
+
+      - name: Verify lab
+        run: make verify LAB=${{ matrix.lab }}
+
+      - name: Destroy lab
+        if: always()
+        run: make destroy LAB=${{ matrix.lab }}

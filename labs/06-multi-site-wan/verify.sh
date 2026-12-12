@@ -28,7 +28,8 @@ assert_vtysh_contains clab-lab06-wan-r1 "show ip route bgp" "B>\* 10\.6\.20\.0/2
   "wan-r1 learns Site B prefix via eBGP"
 
 # Ensure transit /30s are not leaked across BGP
-if docker exec clab-lab06-wan-r1 vtysh -c "show ip bgp" | grep -qE '10\.6\.11\.0|10\.6\.21\.0'; then
+wan_bgp=$(docker exec clab-lab06-wan-r1 vtysh -c "show ip bgp")
+if grep -qE '10\.6\.11\.0|10\.6\.21\.0' <<<"$wan_bgp"; then
   fail "wan-r1 received unintended internal /30 link prefixes"
 else
   pass "prefix-list filtering prevents internal /30 route leaks into WAN BGP"

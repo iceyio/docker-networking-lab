@@ -26,7 +26,8 @@ assert_traceroute_hop clab-lab05-h1 10.5.40.10 10.5.12.2 "steady-state path uses
 info "Simulating primary link failure (edge1:eth2 down)..."
 docker exec clab-lab05-edge1 ip link set eth2 down
 
-if docker exec clab-lab05-core1 ip link show dev eth1 | grep -q 'LOWER_UP'; then
+core1_eth1=$(docker exec clab-lab05-core1 ip link show dev eth1)
+if grep -q 'LOWER_UP' <<<"$core1_eth1"; then
   pass "core1:eth1 retains carrier (LOWER_UP) via sw-transit during edge1 link down"
 else
   fail "core1:eth1 lost carrier unexpectedly"

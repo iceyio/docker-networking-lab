@@ -19,15 +19,17 @@ for sw in clab-lab04-sw1 clab-lab04-sw2; do
   fi
 done
 
-if docker exec clab-lab04-sw1 bridge vlan show | grep -q '10 PVID Egress Untagged' && \
-   docker exec clab-lab04-sw1 bridge vlan show | grep -q '20 PVID Egress Untagged'; then
+sw1_vlans=$(docker exec clab-lab04-sw1 bridge vlan show)
+if grep -q '10 PVID Egress Untagged' <<<"$sw1_vlans" && \
+   grep -q '20 PVID Egress Untagged' <<<"$sw1_vlans"; then
   pass "sw1 access ports configured for VLANs 10 and 20"
 else
   fail "sw1 access port VLAN configuration unexpected"
 fi
 
-if docker exec clab-lab04-sw2 bridge vlan show | grep -q '10 PVID Egress Untagged' && \
-   docker exec clab-lab04-sw2 bridge vlan show | grep -q '30 PVID Egress Untagged'; then
+sw2_vlans=$(docker exec clab-lab04-sw2 bridge vlan show)
+if grep -q '10 PVID Egress Untagged' <<<"$sw2_vlans" && \
+   grep -q '30 PVID Egress Untagged' <<<"$sw2_vlans"; then
   pass "sw2 access ports configured for VLANs 10 and 30"
 else
   fail "sw2 access port VLAN configuration unexpected"
