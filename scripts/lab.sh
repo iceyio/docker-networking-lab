@@ -156,11 +156,7 @@ cmd_capture() {
   lab_dir="$(resolve_lab_dir "$lab")"
   cname="$(container_name "$lab_dir" "$node")"
   ensure_net_host_image
-  local tty_flags=()
-  if [[ -t 0 && -t 1 ]]; then
-    tty_flags=(-it)
-  fi
-  docker run --rm "${tty_flags[@]}" --net="container:${cname}" "$NET_HOST_IMAGE" tcpdump -e -nn -i "$iface"
+  docker run --rm --net="container:${cname}" "$NET_HOST_IMAGE" tcpdump -l -e -nn -i "$iface"
 }
 
 main() {
