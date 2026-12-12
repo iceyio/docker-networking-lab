@@ -1,0 +1,89 @@
+name: lab05
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.31.250.0/24
+
+topology:
+  nodes:
+    edge1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/edge1/daemons:/etc/frr/daemons
+        - configs/edge1/frr.conf:/etc/frr/frr.conf
+        - configs/edge1/vtysh.conf:/etc/frr/vtysh.conf
+
+    core1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/core1/daemons:/etc/frr/daemons
+        - configs/core1/frr.conf:/etc/frr/frr.conf
+        - configs/core1/vtysh.conf:/etc/frr/vtysh.conf
+
+    core2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/core2/daemons:/etc/frr/daemons
+        - configs/core2/frr.conf:/etc/frr/frr.conf
+        - configs/core2/vtysh.conf:/etc/frr/vtysh.conf
+
+    edge2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.3.1
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/edge2/daemons:/etc/frr/daemons
+        - configs/edge2/frr.conf:/etc/frr/frr.conf
+        - configs/edge2/vtysh.conf:/etc/frr/vtysh.conf
+
+    sw-transit:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/sw-transit/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    h1:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h1/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+    h2:
+      kind: linux
+      image: docker-networking-lab/net-host:latest
+      binds:
+        - configs/h2/init.sh:/usr/local/bin/init.sh:ro
+      exec:
+        - bash /usr/local/bin/init.sh
+
+  links:
+    - endpoints: ["h1:eth1", "edge1:eth1"]
+    - endpoints: ["edge1:eth2", "sw-transit:eth1"]
+    - endpoints: ["sw-transit:eth2", "core1:eth1"]
+    - endpoints: ["edge1:eth3", "core2:eth1"]
+    - endpoints: ["core1:eth2", "core2:eth2"]
+    - endpoints: ["core1:eth3", "edge2:eth1"]
+    - endpoints: ["core2:eth3", "edge2:eth2"]
+    - endpoints: ["edge2:eth3", "h2:eth1"]
