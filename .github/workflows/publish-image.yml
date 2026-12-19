@@ -37,7 +37,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/isaiah76/docker-networking-lab/net-host
+          images: ghcr.io/iceyio/docker-networking-lab/net-host
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
